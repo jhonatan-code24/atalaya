@@ -1535,6 +1535,63 @@
         .sgs span {
             flex: 1 1 30%
         }
+
+        .gs {
+            display: grid;
+            grid-template-columns: 1fr 1.15fr;
+            gap: 24px;
+            align-items: center;
+            margin-bottom: 18px
+        }
+
+        @media(max-width:760px) {
+            .gs {
+                grid-template-columns: 1fr
+            }
+        }
+
+        .gs h3 {
+            margin: 0 0 10px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            font-size: 1.15rem
+        }
+
+        .gs h3 i {
+            flex: 0 0 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--ac);
+            color: var(--navy);
+            display: grid;
+            place-items: center;
+            font-style: normal;
+            font-weight: 800
+        }
+
+        .gs ul {
+            margin: 0;
+            padding-left: 20px
+        }
+
+        .gs li {
+            margin: 8px 0;
+            line-height: 1.5
+        }
+
+        .gi img {
+            width: 100%;
+            display: block;
+            border-radius: 12px;
+            border: 1px solid var(--ln);
+            box-shadow: 0 8px 24px rgba(11, 31, 58, .18);
+            margin-bottom: 10px
+        }
+
+        .gi img:last-child {
+            margin-bottom: 0
+        }
     </style>
 </head>
 
@@ -1547,7 +1604,7 @@
             <a class="brand" href="#inicio"><i class="logo">V</i><span>Valetexpress<small
                         id="brandSub"></small></span></a>
             <div class="lk"><a href="#servicios">Servicios</a><a href="#como">Cómo funciona</a><a
-                    href="#tarifas">Tarifas</a><a href="#faq">Preguntas</a></div>
+                    href="#tarifas">Tarifas</a><a href="#faq">Preguntas</a><a href="#guia">Guía</a></div>
             <div class="rg2"><span class="na" id="navAcc"></span><a class="btn sm" href="#reserva">Reservar</a></div>
         </div>
     </nav>
@@ -1563,7 +1620,11 @@
                     <h1 id="hTitle"></h1>
                     <p id="hText"></p>
                     <div class="cta2"><a class="btn" href="#reserva">Reservar ahora →</a><a class="btn gh"
-                            href="#como">Cómo funciona</a></div>
+                            href="#como">Cómo funciona</a><a class="btn gh" href="#reservas">Consultar mi reserva</a>
+                    </div>
+                    <p style="margin:-8px 0 18px;font-size:.92rem"><a href="#guia"
+                            style="color:var(--ac);text-decoration:underline">📖 ¿Primera vez? Mira la guía paso a
+                            paso</a></p>
                     <div class="stats" id="stats"></div>
                 </div>
                 <div class="hc">
@@ -1590,7 +1651,7 @@
         <section id="tarifas" class="sec wrap">
             <h2 class="st rv">Tarifas por día</h2>
             <p class="ss rv">Cada día es de 24 h: el primer día tiene su precio y cada día adicional suma un poco más.
-                IVA incluido.</p>
+            </p>
             <div class="g4" id="rts" style="max-width:760px;margin:0 auto"></div>
             <p class="mu rv" id="payStrip" style="text-align:center;margin-top:26px"></p>
             <p class="mu rv" id="xStrip" style="text-align:center;margin-top:6px"></p>
@@ -1697,8 +1758,9 @@
                 <span class="code" id="rCode"></span>
                 <div class="rg" id="rData"></div>
                 <div id="rPrice" style="margin-top:16px"></div>
-                <p class="mu" style="margin-top:12px">ℹ️ Puedes cambiar la terminal de recogida cuando quieras desde
-                    “Mis reservas”.</p>
+                <p class="mu" style="margin-top:12px">ℹ️ Guarda tu código: con él puedes consultar el estado de tu
+                    reserva en “Mi reserva”, sin necesidad de cuenta. Con tu correo también puedes cambiar la terminal
+                    de recogida.</p>
                 <div class="nav2 acts"><button class="btn dk" onclick="window.print()">Imprimir</button><a
                         class="btn dk" href="#reservas">Mis reservas</a><a class="btn" href="#inicio">Volver al
                         inicio</a></div>
@@ -1744,19 +1806,34 @@
             </div>
         </div>
         <div class="wrap bk">
-            <details class="pan" style="margin-bottom:16px">
-                <summary>🔎 Buscar mi reserva con el código</summary>
-                <div class="rw" style="margin-top:14px">
+            <div class="pan" style="margin-bottom:16px">
+                <h3 style="margin:0 0 4px">🔎 Consulta el estado de tu reserva</h3>
+                <p class="mu" style="margin:0 0 14px">Escribe el código que recibiste al reservar. No necesitas cuenta.
+                </p>
+                <div class="rw">
                     <div class="f"><label for="fCode">Código de reserva</label><input id="fCode"
                             placeholder="VEX-ES-XXXXXX" style="text-transform:uppercase"><small class="msg"></small>
                     </div>
-                    <div class="f"><label for="fMail">Correo usado en la reserva</label><input id="fMail"
-                            type="email"><small class="msg"></small></div>
+                    <div class="f"><label for="fMail">Correo <span>(opcional: para cambiar la terminal de recogida o
+                                calificar)</span></label><input id="fMail" type="email"><small class="msg"></small>
+                    </div>
                 </div>
                 <button class="btn sm dk" id="fBtn" type="button">Buscar</button>
-            </details>
+                <div id="fRes"></div>
+            </div>
             <div id="bkList"></div>
         </div>
+    </div>
+
+    <!-- ================= GUÍA PARA RESERVAR ================= -->
+    <div id="v-guia" class="view">
+        <div class="rh">
+            <div class="wrap">
+                <h2>Cómo reservar tu valet en 5 pasos</h2>
+                <p>Rápido y sin crear una cuenta</p>
+            </div>
+        </div>
+        <div class="wrap bk" id="gList"></div>
     </div>
 
     <!-- ================= PORTAL DE VALETS / ADMIN ================= -->
@@ -1797,7 +1874,8 @@
     <div id="toast"></div>
 
     <footer>
-        <div id="foot"></div><a class="fv" href="#valet">Acceso para valets</a>
+        <div id="foot"></div><a class="fv" href="#guia" style="margin-right:16px">Guía para reservar</a><a class="fv"
+            href="#valet">Acceso para valets</a>
     </footer>
 
     <script>
@@ -1851,13 +1929,14 @@
 
         /* ---------- Navegación (#inicio, #reserva, #servicios...) ---------- */
         function route() {
-            const h = location.hash.slice(1) || 'inicio', V = { reserva: 'v-reserva', ingresar: 'v-ingresar', reservas: 'v-reservas', valet: 'v-valet' }, cur = V[h] || 'v-inicio';
+            const h = location.hash.slice(1) || 'inicio', V = { guia: 'v-guia', reserva: 'v-reserva', ingresar: 'v-ingresar', reservas: 'v-reservas', valet: 'v-valet' }, cur = V[h] || 'v-inicio';
             if (h === 'ingresar' && me()) { location.hash = 'reservas'; return; }
-            ['v-inicio', 'v-reserva', 'v-ingresar', 'v-reservas', 'v-valet'].forEach(i => $(i).classList.toggle('on', i === cur));
+            ['v-inicio', 'v-reserva', 'v-ingresar', 'v-reservas', 'v-valet', 'v-guia'].forEach(i => $(i).classList.toggle('on', i === cur));
             if (h === 'reserva') {
                 const u = me(); if (u) { if (!v('nombre')) $('nombre').value = u.nombre; if (!v('email')) $('email').value = u.email; if (!v('tel')) $('tel').value = u.tel; }
                 setMin(); refreshQuote(); window.scrollTo(0, 0);
             } else if (h === 'reservas') { renderBk(); syncBk().then(renderBk); window.scrollTo(0, 0); }
+            else if (h === 'guia') { renderGuia(); window.scrollTo(0, 0); }
             else if (h === 'valet') { initValet(); window.scrollTo(0, 0); }
             else if (h === 'ingresar') { $('aNote').textContent = PEND ? 'Inicia sesión o crea tu cuenta para confirmar tu reserva. Tus datos se conservan.' : ''; window.scrollTo(0, 0); }
             else if (['servicios', 'como', 'tarifas', 'faq'].includes(h)) $(h).scrollIntoView({ behavior: 'smooth' });
@@ -1900,7 +1979,6 @@
                 + (c.valetFee ? '<div class="ln"><span>Servicio valet</span><b>' + money(c.valetFee) + '</b></div>' : '')
                 + c.ex.map(x => '<div class="ln"><span>' + x.icon + ' ' + esc(x.name) + '</span><b>' + money(x.price) + '</b></div>').join('')
                 + '<div class="ln" style="align-items:end"><span>Total a pagar</span><span class="big">' + money(c.total) + '</span></div>'
-                + '<p class="mu" style="margin:6px 0 0">Incluye IVA (' + Math.round(P.taxRate * 100) + '%): ' + money(c.tax) + '</p>'
                 + c.ex.filter(x => x.note).map(x => '<p class="mu" style="margin:4px 0 0">' + x.icon + ' ' + esc(x.note) + '</p>').join('');
         }
         function renderSum() {
@@ -2114,14 +2192,25 @@
             put('atl_bk', L); return JSON.stringify(L) !== before;
         }
         setInterval(() => { if (location.hash === '#reservas') syncBk().then(ch => ch && renderBk()); }, 30000); // el cliente ve los cambios sin recargar
-        $('fBtn').onclick = async () => { // recupera una reserva hecha sin cuenta (o desde otro dispositivo)
+        function pubCard(s) { // estado público: solo se ven datos del servicio, nunca datos personales
+            const b = { stage: s.stage, log: s.stageLog || [], created: s.createdAt, done: s.phase === 'completed' }, st = stat(b), pp = ATALAYA_CONFIG.profiles[s.profile] || P;
+            return '<div class="pan bkc" style="margin:16px 0 0;box-shadow:none;border:1.5px solid var(--ln)"><div class="bkh"><b>' + esc(s.code) + '</b><span class="bg s' + st + '">' + badge(b, st) + '</span></div><div class="rg"><div><small>Entrega</small>' + fmtDate(s.entrega) + '</div><div><small>Recogida</small>' + fmtDate(s.recogida) + '</div><div><small>Terminal de entrega</small>' + esc(s.termEntrega) + '</div><div><small>Terminal de recogida</small>' + esc(s.termRecogida) + '</div><div><small>Parking</small>' + esc(pkName({ prof: s.profile, parking: s.parking })) + '</div><div><small>Total a pagar</small>' + moneyP(s.total, pp) + '</div></div>' + tl(b)
+                + (s.placa ? '' : '<p class="mu" style="margin:12px 0 0">Para cambiar la terminal de recogida o calificar el servicio, escribe también el correo de la reserva.</p>') + '</div>';
+        }
+        $('fBtn').onclick = async () => { // consulta por código; con el correo además se puede gestionar la reserva
             const code = $('fCode').value.trim().toUpperCase(), em = $('fMail').value.trim().toLowerCase();
-            const o1 = setErr($('fCode'), code ? '' : 'Ingresa el código.'), o2 = setErr($('fMail'), em ? '' : 'Ingresa el correo.'); if (!o1 || !o2) return;
+            if (!setErr($('fCode'), code ? '' : 'Ingresa el código.')) return;
+            const btn = $('fBtn'); btn.disabled = true;
             try {
-                const s = (await api('/api/reservations/' + code + '?email=' + encodeURIComponent(em))).reservation, L = ld('atl_bk', []);
-                if (!L.some(x => x.code === s.code)) L.push({ code: s.code, email: '', cemail: em, prof: s.profile, entrega: s.entrega, recogida: s.recogida, term: s.termEntrega, termRec: s.termRecogida, vuelo: s.vuelo, placa: s.placa, modelo: s.modelo, parking: s.parking, stage: s.stage, log: s.stageLog || [], created: s.createdAt, total: s.total, pay: s.paymentDetail || 'Pago en el aparcamiento', extras: s.extras.map(x => x.name).join(', '), rating: s.rating || 0, comment: s.comment || '', done: s.phase === 'completed' });
-                put('atl_bk', L); $('fCode').value = ''; renderBk();
-            } catch (err) { setErr($('fCode'), err.message); }
+                const s = (await api('/api/reservations/' + encodeURIComponent(code) + (em ? '?email=' + encodeURIComponent(em) : ''))).reservation;
+                if (em) { // correo correcto: se guarda en este dispositivo para poder cambiar la terminal y calificar
+                    const L = ld('atl_bk', []);
+                    if (!L.some(x => x.code === s.code)) L.push({ code: s.code, email: '', cemail: em, prof: s.profile, entrega: s.entrega, recogida: s.recogida, term: s.termEntrega, termRec: s.termRecogida, vuelo: s.vuelo, placa: s.placa, modelo: s.modelo, parking: s.parking, stage: s.stage, log: s.stageLog || [], created: s.createdAt, total: s.total, pay: s.paymentDetail || 'Pago en el aparcamiento', extras: s.extras.map(x => x.name).join(', '), rating: s.rating || 0, comment: s.comment || '', done: s.phase === 'completed' });
+                    put('atl_bk', L); renderBk();
+                }
+                $('fRes').innerHTML = pubCard(s);
+            } catch (err) { $('fRes').innerHTML = ''; setErr($('fCode'), err.message); }
+            finally { btn.disabled = false; }
         };
         $('bkList').onclick = async e => {
             const t = e.target, L = ld('atl_bk', []), pl = t.closest('.tchg .pill'), st = t.closest('.star');
@@ -2148,6 +2237,21 @@
             if (fin) { const b = L.find(x => x.code === fin.dataset.c); try { await patch(b, { status: 'completed' }); b.done = true; put('atl_bk', L); renderBk(); } catch (err) { alert(err.message); } }
         };
 
+        /* ---------- Guía para reservar (los textos usan precios y terminales de la configuración) ---------- */
+        function renderGuia() {
+            const pk = P.parking.map(x => x.name + ' (desde ' + money(x.first) + ' el primer día y +' + money(x.step) + ' por cada día adicional)').join(' o '), ex = P.extras.map(x => x.name + ' ' + money(x.price) + (x.note ? ' — ' + x.note.toLowerCase() : '')).join('; ');
+            const G = [
+                ['Entra y pulsa “Reservar”', ['Abre la página y toca el botón naranja <b>Reservar</b> (en la portada o arriba a la derecha).', '<b>No necesitas crear una cuenta.</b>'], ['paso-1.jpg']],
+                ['Escribe tus datos y los de tu vehículo', ['<b>①</b> Nombre completo, <b>correo electrónico</b> (ahí llegará tu confirmación) y teléfono / WhatsApp.', '<b>②</b> ' + P.plateLabel + ' y marca y modelo del vehículo.', '<b>③</b> Toca <b>Continuar</b>.'], ['paso-2.jpg']],
+                ['Elige fechas, terminales y parking', ['<b>①</b> Indica la fecha y hora de <b>entrega</b> y la de <b>recogida</b>.', '<b>②</b> Elige la terminal de entrega y la de recogida (' + P.terminals.join(' o ') + ').', '<b>③</b> Escoge el parking: ' + pk + '.', '<b>④</b> Si quieres, añade servicios: ' + ex + '.', '<b>⑤</b> Mira el precio total: se calcula solo (abajo en el móvil, a la derecha en el ordenador).', 'Toca <b>Continuar</b>.'], ['paso-3.jpg', 'paso-3b.jpg']],
+                ['Revisa y confirma', ['<b>①</b> Comprueba que tus datos estén bien.', '<b>②</b> El pago se hace <b>en el aparcamiento</b>, cuando recoges tu vehículo.', '<b>③</b> Toca <b>Confirmar reserva</b>.'], ['paso-4.jpg']],
+                ['Guarda tu código de reserva', ['<b>①</b> Aparece tu código: guárdalo o haz una captura.', '<b>②</b> Te enviamos la confirmación al correo (mira también la carpeta de spam).', 'Entrega el código al valet cuando le dejes tu vehículo.'], ['paso-5.jpg']],
+                ['Después: consulta el estado de tu reserva', ['Toca <b>Mi reserva</b> (arriba) o <b>Consultar mi reserva</b> (en la portada).', '<b>①</b> Escribe tu código y <b>②</b> pulsa <b>Buscar</b>.', '<b>③</b> Verás en qué paso va tu vehículo: cliente en espera, recogido, parqueado, en camino y entregado.', 'Si escribes también tu correo, puedes <b>cambiar la terminal de recogida</b> cuando quieras y calificar el servicio al finalizar.'], ['paso-6.jpg']]
+            ];
+            $('gList').innerHTML = G.map((g, i) => '<div class="pan gs"><div><h3><i>' + (i < 5 ? i + 1 : '✓') + '</i>' + g[0] + '</h3><ul>' + g[1].map(t => '<li>' + t + '</li>').join('') + '</ul></div><div class="gi">' + g[2].map(f => '<img src="/guia/' + f + '" alt="' + esc(g[0]) + '" loading="lazy">').join('') + '</div></div>').join('')
+                + '<div style="text-align:center;margin:26px 0 6px"><a class="btn" href="#reserva">Reservar ahora →</a></div>';
+        }
+
         /* ---------- Portal de valets y administración (sesión en el servidor) ---------- */
         let SMODE = 'in', ST = null, TAB = 'open', FIL = '', DATA = {}, STAFF = [], TIMER = null;
         const toast = (m, ok) => { const t = $('toast'); t.textContent = m; t.style.background = ok ? 'var(--ok)' : 'var(--bad)'; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), 3200); };
@@ -2168,7 +2272,7 @@
             if (!ST) { $('vTitle').textContent = 'Portal de valets'; return; }
             $('vTitle').textContent = 'Hola, ' + ST.name.split(' ')[0];
             $('dName').textContent = ST.name + ' '; $('dRole').textContent = ST.role === 'admin' ? 'Administrador' : 'Valet';
-            TAB = ST.role === 'admin' ? 'all' : 'open'; FIL = '';
+            TAB = 'open'; FIL = '';
             await loadTab();
             TIMER = setInterval(() => location.hash === '#valet' && loadTab(true), 30000); // se actualiza cada 30 s
         }
@@ -2183,8 +2287,8 @@
         }
         function renderDash() {
             const adm = ST.role === 'admin', pend = adm ? STAFF.filter(s => s.status === 'pending').length : 0;
-            const tabs = adm ? [['all', 'Reservas', DATA.all.length], ['staff', 'Valets', pend ? pend + ' por aprobar' : STAFF.length]]
-                : [['open', 'Disponibles', DATA.open.length], ['mine', 'Mis reservas', DATA.mine.filter(r => r.stage !== 'returned').length]];
+            const base = [['open', 'Disponibles', DATA.open.length], ['mine', 'Mis reservas', DATA.mine.filter(r => r.stage !== 'returned').length]];
+            const tabs = adm ? base.concat([['all', 'Todas', DATA.all.length], ['staff', 'Valets', pend ? pend + ' por aprobar' : STAFF.length]]) : base;
             $('dTabs').innerHTML = tabs.map(t => '<button class="vt' + (t[0] === TAB ? ' on' : '') + '" data-t="' + t[0] + '">' + t[1] + ' <i>' + t[2] + '</i></button>').join('');
             const lst = TAB === 'staff' ? null : DATA[TAB];
             $('dFil').style.display = lst ? '' : 'none';
@@ -2201,9 +2305,9 @@
             const steps = idx < 0 ? '' : '<div class="sgs">' + ORDER.map((k, i) => '<span class="' + (i < idx || st === 'returned' ? 'dn' : i === idx ? 'on' : '') + '">' + (i + 1) + ' · ' + LBL[k] + '</span>').join('') + '</div>';
             const cl = r.cliente ? '<div class="cl"><div><b>' + esc(r.cliente) + '</b><br><span class="mu">' + esc(r.placa) + ' · ' + esc(r.telefono) + '</span></div><div class="acts2" style="margin:0"><a class="btn sm" style="background:#25d366;color:#fff" target="_blank" rel="noopener" href="https://wa.me/' + String(r.telefono).replace(/\D/g, '') + '">WhatsApp</a><a class="btn sm lt" href="tel:' + esc(r.telefono) + '">Llamar</a></div></div>' : '';
             let act = '';
-            if (adm) act = ['assigned', 'waiting', 'picked', 'parked', 'enroute'].includes(st) ? B('release', 'Liberar reserva', 'lt') : '';
-            else if (st === 'open') act = B('take', '✋ Tomar reserva');
-            else if (NEXTB[st]) act = B('set', NEXTB[st][1], 'go', NEXTB[st][0]) + (PREVS[st] ? B('set', '↩ Estado anterior', 'lt', PREVS[st]) : B('release', 'Liberar', 'lt')); // botón principal = siguiente estado
+            if (st === 'open') act = B('take', '✋ Tomar reserva');
+            else if (r.mine && NEXTB[st]) act = B('set', NEXTB[st][1], 'go', NEXTB[st][0]) + (PREVS[st] ? B('set', '↩ Estado anterior', 'lt', PREVS[st]) : B('release', 'Liberar', 'lt')); // botón principal = siguiente estado
+            else if (adm && ORDER.slice(0, 5).includes(st)) act = B('release', 'Liberar reserva', 'lt'); // el admin puede liberar reservas de otros valets
             return '<div class="vc ' + (urgent ? 'urgent' : st === 'returned' ? 'done' : st !== 'open' ? 'mine' : '') + '"><div class="vh"><div class="route"><b>' + esc(r.termEntrega) + '</b><span>→</span><b>' + esc(r.termRecogida) + '</b></div><span class="bg s' + STG[st][1] + '">' + STG[st][0] + '</span></div>'
                 + (urgent ? '<div class="urg">⚡ Entrega en menos de 2 horas</div>' : '') + steps
                 + '<div class="vg"><div><small>Entrega</small>' + dl(r.entrega) + '</div><div><small>Recogida</small>' + dl(r.recogida) + '</div><div><small>Vehículo</small>' + esc(r.modelo) + '</div><div><small>Parking</small>' + esc(pkName({ prof: ATALAYA_CONFIG.activeProfile, parking: r.parking })) + '</div><div><small>Vuelo</small>' + esc(r.vuelo || '—') + '</div></div>'

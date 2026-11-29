@@ -1,4 +1,5 @@
-// Panel de valets. GET → {open, mine} (valet) | {all} (admin). POST {action: take | release | received | returned, code}
+// Panel de valets. El admin también puede tomar y atender reservas como un valet.
+// GET → {open, mine, all (solo admin)} | POST {action: take | release | set (to), code}
 const { wrap, send, HttpError } = require('../lib/http');
 const { session } = require('../lib/auth');
 const db = require('../lib/db');
@@ -7,39 +8,45 @@ const { active } = require('../lib/config');
 const { nowLocal } = require('../lib/pricing');
 const { notifyN8n } = require('../lib/n8n');
 
-// Los datos del cliente (nombre, teléfono, placa) solo se ven cuando la reserva ya fue tomada
-const view = (r, names, reveal) => ({
-    ...R.dto(r), paymentDetail: undefined, placa: undefined, valet: names[r.assigned_to] || null,
-    ...(reveal ? { cliente: r.customer_name, telefono: r.customer_phone, placa: r.plate } : {})
-});
 const q = (sql, args) => db().query(sql, args);
 const SEL = `select ${R.COLS} from reservations`;
+// Los datos del cliente (nombre, teléfono, placa) solo se ven cuando la reserva ya fue tomada (el admin los ve siempre)
+const view = (r, names, reveal, me) => ({
+    ...R.dto(r), paymentDetail: undefined, placa: undefined, valet: names[r.assigned_to] || null, mine: !!me && r.assigned_to === me,
+    ...(reveal ? { cliente: r.customer_name, telefono: r.customer_phone, placa: r.plate } : {})
+});
+
+// El admin se registra en "staff" como aprobado (sin contraseña propia) para poder tener reservas asignadas
+let adminRowId;
+async function adminId(email) {
+    if (!adminRowId) adminRowId = (await q(`insert into staff (name, email, phone, pass_hash, status) values ('Administrador', $1, '-', '!', 'approved')
+    on conflict (email) do update set status = 'approved' returning id`, [email])).rows[0].id;
+    return adminRowId;
+}
 
 module.exports = wrap(['GET', 'POST'], async (req, res) => {
-    const s = await session(req, ['valet', 'admin']), adm = s.role === 'admin', me = adm ? null : s.id;
+    const s = await session(req, ['valet', 'admin']), adm = s.role === 'admin', me = adm ? await adminId(s.email) : s.id;
 
     if (req.method === 'GET') {
-        if (adm) {
-            const names = Object.fromEntries((await q('select id, name from staff')).rows.map(x => [x.id, x.name]));
-            return send(res, 200, { all: (await q(`${SEL} order by entrega desc limit 200`)).rows.map(r => view(r, names, true)) });
-        }
-        const now = nowLocal(active().timeZone);
+        const names = Object.fromEntries((await q('select id, name from staff')).rows.map(x => [x.id, x.name])), now = nowLocal(active().timeZone);
         const open = (await q(`${SEL} where stage = 'open' and status in ('confirmed','pending') and recogida >= $1 order by entrega asc limit 100`, [now])).rows;
-        const mine = (await q(`${SEL} where assigned_to = $1 order by (stage = 'returned'), entrega asc limit 100`, [s.id])).rows;
-        return send(res, 200, { open: open.map(r => view(r, {}, false)), mine: mine.map(r => view(r, {}, true)) });
+        const mine = (await q(`${SEL} where assigned_to = $1 order by (stage = 'returned'), entrega asc limit 100`, [me])).rows;
+        const out = { open: open.map(r => view(r, names, adm, me)), mine: mine.map(r => view(r, names, true, me)) };
+        if (adm) out.all = (await q(`${SEL} order by entrega desc limit 200`)).rows.map(r => view(r, names, true, me));
+        return send(res, 200, out);
     }
 
     const { action, to } = req.body || {}, code = String((req.body || {}).code || '').toUpperCase();
     const ORDER = ['assigned', 'waiting', 'picked', 'parked', 'enroute', 'returned']; // el último = carro entregado → reserva completada
     const LOG = st => `stage_log = stage_log || jsonb_build_array(jsonb_build_object('stage', ${st}::text, 'at', now()))`;
     let r;
-    if (action === 'take' && !adm) { // atómico: si otro valet la tomó antes, no actualiza nada
+    if (action === 'take') { // atómico: si otro la tomó antes, no actualiza nada
         r = (await q(`update reservations set assigned_to = $2::uuid, stage = 'assigned', assigned_at = now(), ${LOG("'assigned'")}, updated_at = now() where code = $1 and stage = 'open' and status in ('confirmed','pending') returning ${R.COLS}`, [code, me])).rows[0];
         if (!r) throw new HttpError(409, 'Otro valet ya tomó esta reserva.');
     } else if (action === 'release') { // el valet solo antes de empezar; el admin en cualquier momento (menos si ya se entregó)
         r = (await q(`update reservations set assigned_to = null, stage = 'open', assigned_at = null, ${LOG("'open'")}, updated_at = now() where code = $1 and stage in ('assigned','waiting','picked','parked','enroute') and ($3::boolean or (assigned_to = $2::uuid and stage = 'assigned')) returning ${R.COLS}`, [code, me, adm])).rows[0];
         if (!r) throw new HttpError(409, 'No se puede liberar: la reserva ya avanzó o cambió. Actualiza la lista.');
-    } else if (action === 'set' && !adm) { // solo al estado siguiente o al anterior (para corregir un error)
+    } else if (action === 'set') { // solo al estado siguiente o al anterior (para corregir un error), y solo en reservas propias
         const i = ORDER.indexOf(to), cur = (await q('select stage from reservations where code = $1 and assigned_to = $2::uuid', [code, me])).rows[0], j = cur ? ORDER.indexOf(cur.stage) : -1;
         if (i < 0 || j < 0 || cur.stage === 'returned' || Math.abs(i - j) !== 1) throw new HttpError(409, 'Cambio de estado no permitido. Actualiza la lista.');
         r = (await q(`update reservations set stage = $3::text, ${LOG('$3')},
@@ -48,9 +55,9 @@ module.exports = wrap(['GET', 'POST'], async (req, res) => {
         paid_at = case when $3::text = 'returned' and payment_method = 'cash' then now() else paid_at end, updated_at = now()
         where code = $1 and stage = $2 and assigned_to = $4::uuid returning ${R.COLS}`, [code, cur.stage, to, me])).rows[0];
         if (!r) throw new HttpError(409, 'La reserva cambió de estado. Actualiza la lista.');
-    } else throw new HttpError(adm ? 403 : 400, adm ? 'El administrador solo puede liberar reservas.' : 'Acción no válida.');
+    } else throw new HttpError(400, 'Acción no válida.');
 
     const ev = action === 'take' ? 'reservation.assigned' : action === 'release' ? 'reservation.released' : to === 'returned' ? 'reservation.completed' : 'reservation.stage';
-    await notifyN8n(ev, { ...R.full(r), valet: s.name }); // p. ej. avisar al cliente por WhatsApp/correo en cada cambio
-    send(res, 200, { ok: true, reservation: view(r, { [r.assigned_to]: s.name }, true) });
+    await notifyN8n(ev, { ...R.full(r), valet: s.name });
+    send(res, 200, { ok: true, reservation: view(r, { [r.assigned_to]: s.name }, true, me) });
 });

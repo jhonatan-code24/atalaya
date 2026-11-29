@@ -1,6 +1,6 @@
 // Solo admin. GET → lista de valets | POST {action: approve | reject | suspend | reactivate, id}
 const { wrap, send, HttpError } = require('../lib/http');
-const { session } = require('../lib/auth');
+const { session, adminEmail } = require('../lib/auth');
 const db = require('../lib/db');
 const { notifyN8n } = require('../lib/n8n');
 const MAP = { approve: 'approved', reject: 'rejected', suspend: 'suspended', reactivate: 'approved' };
@@ -8,7 +8,7 @@ const MAP = { approve: 'approved', reject: 'rejected', suspend: 'suspended', rea
 module.exports = wrap(['GET', 'POST'], async (req, res) => {
     const s = await session(req, ['admin']);
     if (req.method === 'GET') {
-        const { rows } = await db().query(`select id, name, email, phone, status, created_at, approved_at from staff order by (status = 'pending') desc, created_at desc`);
+        const { rows } = await db().query(`select id, name, email, phone, status, created_at, approved_at from staff where email <> $1 order by (status = 'pending') desc, created_at desc`, [adminEmail()]); // sin la fila interna del admin
         return send(res, 200, { staff: rows });
     }
     const { action, id } = req.body || {}, status = MAP[action];
