@@ -4,7 +4,8 @@ const { wrap, send, HttpError } = require('../lib/http');
 const { session } = require('../lib/auth');
 const db = require('../lib/db');
 const R = require('../lib/reservations');
-const { active } = require('../lib/config');
+const { active, ATALAYA_CONFIG } = require('../lib/config');
+const { sendCustody } = require('../lib/email');
 const { nowLocal } = require('../lib/pricing');
 const { notifyN8n } = require('../lib/n8n');
 
@@ -55,9 +56,16 @@ module.exports = wrap(['GET', 'POST'], async (req, res) => {
         paid_at = case when $3::text = 'returned' and payment_method = 'cash' then now() else paid_at end, updated_at = now()
         where code = $1 and stage = $2 and assigned_to = $4::uuid returning ${R.COLS}`, [code, cur.stage, to, me])).rows[0];
         if (!r) throw new HttpError(409, 'La reserva cambió de estado. Actualiza la lista.');
+    } else if (action === 'cancel') { // "cancelada por el cliente": solo antes de recoger el vehículo (el admin también si aún no se tomó). Es un estado: no se borra nada
+        r = (await q(`update reservations set stage = 'cancelled', status = 'cancelled', ${LOG("'cancelled'")}, updated_at = now() where code = $1 and ((assigned_to = $2::uuid and stage in ('assigned','waiting')) or ($3::boolean and stage in ('open','assigned','waiting'))) returning ${R.COLS}`, [code, me, adm])).rows[0];
+        if (!r) throw new HttpError(409, 'Solo se puede cancelar antes de recoger el vehículo. Actualiza la lista.');
+    } else if (action === 'reopen' && adm) { // el admin puede reactivar una cancelación hecha por error
+        r = (await q(`update reservations set stage = 'open', status = 'confirmed', assigned_to = null, assigned_at = null, ${LOG("'open'")}, updated_at = now() where code = $1 and stage = 'cancelled' returning ${R.COLS}`, [code])).rows[0];
+        if (!r) throw new HttpError(409, 'La reserva no está cancelada.');
     } else throw new HttpError(400, 'Acción no válida.');
 
-    const ev = action === 'take' ? 'reservation.assigned' : action === 'release' ? 'reservation.released' : to === 'returned' ? 'reservation.completed' : 'reservation.stage';
-    await notifyN8n(ev, { ...R.full(r), valet: s.name });
+    const ev = { take: 'reservation.assigned', release: 'reservation.released', cancel: 'reservation.cancelled', reopen: 'reservation.reopened' }[action] || (to === 'returned' ? 'reservation.completed' : 'reservation.stage');
+    const mail = action === 'set' && ATALAYA_CONFIG.notifyStages.includes(to); // correo al cliente cuando el vehículo queda en custodia
+    await Promise.all([notifyN8n(ev, { ...R.full(r), valet: s.name }), mail ? sendCustody(r, ATALAYA_CONFIG.profiles[r.profile] || active()) : null]);
     send(res, 200, { ok: true, reservation: view(r, { [r.assigned_to]: s.name }, true, me) });
 });

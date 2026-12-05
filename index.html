@@ -1592,6 +1592,72 @@
         .gi img:last-child {
             margin-bottom: 0
         }
+
+        .s4 {
+            background: #fdecec;
+            color: var(--bad)
+        }
+
+        .tg {
+            display: inline-block;
+            background: #efe6ff;
+            color: #5b2fb3;
+            border-radius: 99px;
+            padding: 2px 10px;
+            font-size: .72rem;
+            font-weight: 800;
+            margin-left: 8px;
+            vertical-align: middle
+        }
+
+        .ban {
+            background: #efe6ff;
+            color: #3d1d86;
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin-bottom: 14px;
+            font-size: .92rem
+        }
+
+        .wa {
+            background: #25d366 !important;
+            color: #fff !important
+        }
+
+        #waFab {
+            position: fixed;
+            right: 16px;
+            bottom: 16px;
+            z-index: 60;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #25d366;
+            color: #fff;
+            border-radius: 99px;
+            padding: 13px 16px;
+            font-weight: 700;
+            box-shadow: 0 8px 22px rgba(0, 0, 0, .28);
+            transition: .25s
+        }
+
+        #waFab:hover {
+            transform: translateY(-3px) scale(1.04)
+        }
+
+        #waFab span {
+            font-size: .88rem
+        }
+
+        @media(max-width:560px) {
+            #waFab span {
+                display: none
+            }
+        }
+
+        #dName {
+            color: #fff
+        }
     </style>
 </head>
 
@@ -1632,7 +1698,7 @@
                     <div class="road"><span class="car">🚗</span></div>
                     <div class="mu">Desde</div>
                     <div class="pr" id="hFrom"></div>
-                    <div class="mu">el primer día · reserva en minutos</div>
+                    <div class="mu">según los días de estancia · reserva en minutos</div>
                 </div>
             </div>
         </header>
@@ -1649,12 +1715,13 @@
             </div>
         </section>
         <section id="tarifas" class="sec wrap">
-            <h2 class="st rv">Tarifas por día</h2>
-            <p class="ss rv">Cada día es de 24 h: el primer día tiene su precio y cada día adicional suma un poco más.
-            </p>
+            <h2 class="st rv">Tarifas</h2>
+            <p class="ss rv">El precio depende de los días de estancia (cada día son 24 h). Verás el total antes de
+                confirmar.</p>
             <div class="g4" id="rts" style="max-width:760px;margin:0 auto"></div>
             <p class="mu rv" id="payStrip" style="text-align:center;margin-top:26px"></p>
             <p class="mu rv" id="xStrip" style="text-align:center;margin-top:6px"></p>
+            <div id="lateBox" class="rv" style="max-width:760px;margin:22px auto 0"></div>
         </section>
         <section id="faq" class="sec wrap" style="max-width:760px;padding-top:20px">
             <h2 class="st rv">Preguntas frecuentes</h2><br>
@@ -1675,6 +1742,9 @@
             </div>
         </div>
         <div class="wrap bk">
+            <div id="testBanner" class="ban" style="display:none">🧪 <b>Reserva de prueba.</b> Se guardará como
+                <b>PRUEBA-00, PRUEBA-01…</b> y no es una reserva real. <a href="#valet"
+                    style="text-decoration:underline">Cancelar</a></div>
             <div id="wz">
                 <div class="pg"><i class="fl" id="fl"></i>
                     <div class="sd"><b>1</b>Tus datos</div>
@@ -1734,6 +1804,7 @@
                                 <div class="pills" id="pPay"></div><small class="msg"></small>
                             </div>
                             <div id="payF"></div>
+                            <div id="lateNote"></div>
                             <div id="bkErr"></div>
                         </div>
                         <div class="nav2"><button class="btn lt" id="bBack" type="button">← Atrás</button><button
@@ -1755,6 +1826,7 @@
                 <p class="mu" style="text-align:center;margin:4px 0">Presenta tu código al valet · Pagas en el
                     aparcamiento</p>
                 <p class="mu" id="rMail" style="text-align:center;margin:4px 0"></p>
+                <div id="rLate" style="margin:10px 0"></div>
                 <span class="code" id="rCode"></span>
                 <div class="rg" id="rData"></div>
                 <div id="rPrice" style="margin-top:16px"></div>
@@ -1862,8 +1934,9 @@
             <div id="sDash" style="display:none">
                 <div class="vbar">
                     <div><b id="dName"></b><span class="bg s1" id="dRole"></span></div>
-                    <div><button class="btn sm lt" id="dRef" type="button">↻ Actualizar</button><button
-                            class="btn sm dk" id="dOut" type="button">Salir</button></div>
+                    <div><button class="btn sm" id="dTest" type="button">🧪 Reserva de prueba</button><button
+                            class="btn sm lt" id="dRef" type="button">↻ Actualizar</button><button class="btn sm dk"
+                            id="dOut" type="button">Salir</button></div>
                 </div>
                 <div class="vtabs" id="dTabs"></div>
                 <div class="pills" id="dFil" style="margin:12px 0"></div>
@@ -1871,11 +1944,14 @@
             </div>
         </div>
     </div>
+    <a id="waFab" target="_blank" rel="noopener" href="#" title="Habla con un asesor por WhatsApp">💬 <span>Habla con un
+            asesor</span></a>
     <div id="toast"></div>
 
     <footer>
-        <div id="foot"></div><a class="fv" href="#guia" style="margin-right:16px">Guía para reservar</a><a class="fv"
-            href="#valet">Acceso para valets</a>
+        <div id="foot"></div><a class="fv" id="fWa" target="_blank" rel="noopener" style="margin-right:16px"></a><a
+            class="fv" href="#guia" style="margin-right:16px">Guía para reservar</a><a class="fv" href="#valet">Acceso
+            para valets</a>
     </footer>
 
     <script>
@@ -1887,6 +1963,8 @@
             return j;
         }
         const P = ATALAYA_CONFIG.profiles[ATALAYA_CONFIG.activeProfile], C = ATALAYA_CONFIG.content;
+        const WA = ATALAYA_CONFIG.contact, waLink = t => 'https://wa.me/' + WA.whatsapp + (t ? '?text=' + encodeURIComponent(t) : '');
+        let TESTMODE = false; // reservas de prueba: solo las puede crear el personal (valet / admin)
         const $ = id => document.getElementById(id);
         const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
         const moneyP = (n, p) => new Intl.NumberFormat(p.locale, { style: 'currency', currency: p.currency, minimumFractionDigits: p.decimals, maximumFractionDigits: p.decimals }).format(n);
@@ -1907,10 +1985,12 @@
         const GR = ['#0b1f3a,#16325c', '#16325c,#2f6fe4', '#d98c0b,#f5a524', '#0b8f5a,#12a36b'];
         $('svc').innerHTML = C.services.map((s, i) => '<div class="cd sv rv"><div class="th" style="background-image:' + (s[3] ? 'url(\'' + esc(s[3]) + '\'),' : '') + 'linear-gradient(135deg,' + GR[i % 4] + ')">' + (s[3] ? '' : s[0]) + '</div><div><h3>' + s[1] + '</h3><p>' + s[2] + '</p></div></div>').join('');
         $('stp').innerHTML = C.steps.map((s, i) => '<div class="stp rv"><i>' + (i + 1) + '</i><h3>' + s[0] + '</h3><p>' + s[1] + '</p></div>').join('');
-        const tot = (x, n) => x.first + x.step * (n - 1);
-        $('rts').innerHTML = P.parking.map(x => '<div class="cd rt rv" data-u="' + x.id + '"><span class="ic">' + x.icon + '</span><h3>' + esc(x.name) + '</h3><div class="pr">' + money(x.first) + '</div><p>primer día · +' + money(x.step) + ' por cada día adicional</p><div class="chips" style="margin-top:10px">' + [1, 3, 7].map(n => '<span>' + n + (n === 1 ? ' día' : ' días') + ': ' + money(tot(x, n)) + '</span>').join('') + '</div><button class="btn dk">Reservar</button></div>').join('');
-        $('faqs').innerHTML = C.faq.map(f => '<details class="rv"><summary>' + f[0] + '</summary><p>' + f[1] + '</p></details>').join('');
+        $('rts').innerHTML = P.parking.map(x => '<div class="cd rt rv" data-u="' + x.id + '"><span class="ic">' + x.icon + '</span><h3>' + esc(x.name) + '</h3><div class="mu" style="margin-top:6px">desde</div><div class="pr">' + money(x.first) + '</div><p>' + esc(x.desc) + '. El total depende de los días de estancia y lo ves antes de confirmar.</p><button class="btn dk">Reservar</button></div>').join('');
+        $('faqs').innerHTML = C.faq.concat([['¿Qué pasa si me retraso al recoger mi vehículo?', 'Cada día de retraso cuesta ' + money(P.lateFee) + ' y debes avisarnos por WhatsApp al ' + WA.display + '.'], ['¿Cómo hablo con un asesor?', 'Escríbenos por WhatsApp al ' + WA.display + ' o toca el botón verde de la esquina.']]).map(f => '<details class="rv"><summary>' + f[0] + '</summary><p>' + f[1] + '</p></details>').join('');
         $('foot').textContent = C.footer + ' · ' + P.place;
+        const lateHTML = () => '<div class="note">⏰ <b>Retrasos en la recogida:</b> cada día de retraso cuesta <b>' + money(P.lateFee) + '</b> y debes avisarnos por WhatsApp al <a href="' + waLink('Hola, voy a retrasarme en la recogida de mi reserva') + '" target="_blank" rel="noopener"><b>' + WA.display + '</b></a>.</div>';
+        $('waFab').href = waLink('Hola, necesito ayuda con mi reserva'); $('fWa').href = waLink(); $('fWa').textContent = '💬 WhatsApp ' + WA.display;
+        $('lateBox').innerHTML = lateHTML() + '<p style="text-align:center;margin:12px 0 0"><a class="btn wa" target="_blank" rel="noopener" href="' + waLink('Hola, tengo una consulta') + '">💬 Hablar con un asesor · ' + WA.display + '</a></p>'; $('lateNote').innerHTML = lateHTML();
         $('rSub').textContent = '📍 ' + P.airport + ' · No necesitas crear una cuenta';
         $('lPl').textContent = P.plateLabel; $('placa').placeholder = P.plate; $('tel').placeholder = P.phone;
 
@@ -1932,6 +2012,8 @@
             const h = location.hash.slice(1) || 'inicio', V = { guia: 'v-guia', reserva: 'v-reserva', ingresar: 'v-ingresar', reservas: 'v-reservas', valet: 'v-valet' }, cur = V[h] || 'v-inicio';
             if (h === 'ingresar' && me()) { location.hash = 'reservas'; return; }
             ['v-inicio', 'v-reserva', 'v-ingresar', 'v-reservas', 'v-valet', 'v-guia'].forEach(i => $(i).classList.toggle('on', i === cur));
+            $('waFab').style.display = h === 'valet' ? 'none' : ''; // el botón de WhatsApp tapa los botones del panel
+            if (h !== 'reserva') TESTMODE = false; $('testBanner').style.display = TESTMODE ? '' : 'none';
             if (h === 'reserva') {
                 const u = me(); if (u) { if (!v('nombre')) $('nombre').value = u.nombre; if (!v('email')) $('email').value = u.email; if (!v('tel')) $('tel').value = u.tel; }
                 setMin(); refreshQuote(); window.scrollTo(0, 0);
@@ -1973,11 +2055,11 @@
             } catch (e) { if (QKEY !== key) return; QUOTE = { error: e.message }; }
             renderSum();
         }
-        function priceHTML(c) {
-            return '<div class="ln"><span>Duración</span><b>' + esc(c.dur) + ' · ' + c.days + (c.days === 1 ? ' día' : ' días') + ' facturados</b></div>'
-                + c.lines.map(l => '<div class="ln"><span>' + esc(l.label) + '</span><b>' + money(l.amount) + '</b></div>').join('')
-                + (c.valetFee ? '<div class="ln"><span>Servicio valet</span><b>' + money(c.valetFee) + '</b></div>' : '')
-                + c.ex.map(x => '<div class="ln"><span>' + x.icon + ' ' + esc(x.name) + '</span><b>' + money(x.price) + '</b></div>').join('')
+        function priceHTML(c) { // el cliente solo ve el total de su reserva
+            const pn = (P.parking.find(x => x.id === c.parking) || {}).name || '';
+            return '<div class="ln"><span>Duración</span><b>' + esc(c.dur) + ' · ' + c.days + (c.days === 1 ? ' día' : ' días') + '</b></div>'
+                + '<div class="ln"><span>Tipo de parking</span><b>' + esc(pn) + '</b></div>'
+                + (c.ex.length ? '<div class="ln"><span>Servicios adicionales</span><b style="text-align:right">' + c.ex.map(x => x.icon + ' ' + esc(x.name)).join('<br>') + '</b></div>' : '')
                 + '<div class="ln" style="align-items:end"><span>Total a pagar</span><span class="big">' + money(c.total) + '</span></div>'
                 + c.ex.filter(x => x.note).map(x => '<p class="mu" style="margin:4px 0 0">' + x.icon + ' ' + esc(x.note) + '</p>').join('');
         }
@@ -2039,12 +2121,13 @@
                 const r = await api('/api/reservations', {
                     nombre: v('nombre'), email: v('email'), tel: v('tel'), placa: v('placa'), modelo: v('modelo'), vuelo: v('vuelo'),
                     entrega: v('entrega'), recogida: v('recogida'), termEntrega: TERM, termRecogida: TERM2,
-                    extras: [...EXT], parking: PARK, paymentMethod: PAY, paymentDetail: payText()
+                    extras: [...EXT], parking: PARK, paymentMethod: PAY, paymentDetail: payText(), test: TESTMODE
                 });
                 const b = r.reservation, bk = ld('atl_bk', []);
                 bk.push({ code: b.code, email: u ? u.email : '', cemail: v('email').toLowerCase(), prof: b.profile, entrega: b.entrega, recogida: b.recogida, term: b.termEntrega, termRec: b.termRecogida, vuelo: b.vuelo, placa: b.placa, modelo: b.modelo, parking: b.parking, stage: b.stage, log: [], created: b.createdAt, total: b.total, pay: payText(), extras: b.extras.map(x => x.name).join(', '), rating: 0, comment: '', done: false });
                 put('atl_bk', bk);
-                $('rCode').textContent = b.code;
+                $('rCode').textContent = b.code; TESTMODE = false; $('testBanner').style.display = 'none';
+                $('rLate').innerHTML = lateHTML() + '<p style="text-align:center;margin:10px 0 0"><a class="btn sm wa" target="_blank" rel="noopener" href="' + waLink('Hola, tengo una consulta sobre mi reserva ' + b.code) + '">💬 Hablar con un asesor</a></p>';
                 $('rMail').textContent = r.emailSent ? '📧 Te enviamos la confirmación a ' + v('email') + ' (revisa también la carpeta de spam).' : '';
                 $('rData').innerHTML = grid(items().concat([['Método de pago', payText()]]));
                 r.quote.ex = r.quote.extras; $('rPrice').innerHTML = priceHTML(r.quote);
@@ -2057,7 +2140,7 @@
         addEventListener('hashchange', () => { if (location.hash === '#reserva' && $('receipt').style.display === 'block') { $('receipt').style.display = 'none'; $('wz').style.display = ''; document.querySelectorAll('input').forEach(i => i.value = ''); PAY = ''; renderPay(); EXT.clear(); renderExtras(); PARK = P.parking[0].id; renderParking(); TERM2 = ''; pills('pTerm2', P.terminals.map(t => [t, t]), '', x => { TERM2 = x; setErr($('pTerm2'), ''); }); TERM = ''; pills('pTerm', P.terminals.map(t => [t, t]), '', x => { TERM = x; setErr($('pTerm'), ''); }); go(0); } });
         /* ---------- Tipo de parking ---------- */
         function renderParking() {
-            $('pkg').innerHTML = P.parking.map(x => '<button type="button" class="xt' + (x.id === PARK ? ' on' : '') + '" data-id="' + x.id + '"><i>' + x.icon + '</i><span>' + esc(x.name) + '<small>' + esc(x.desc) + ' · +' + money(x.step) + ' por día adicional</small></span><b>' + money(x.first) + '</b></button>').join('');
+            $('pkg').innerHTML = P.parking.map(x => '<button type="button" class="xt' + (x.id === PARK ? ' on' : '') + '" data-id="' + x.id + '"><i>' + x.icon + '</i><span>' + esc(x.name) + '<small>' + esc(x.desc) + '</small></span><b>desde ' + money(x.first) + '</b></button>').join('');
         }
         function setPark(id) { PARK = id; renderParking(); refreshQuote(); }
         $('pkg').onclick = e => { const k = e.target.closest('.xt'); if (k) setPark(k.dataset.id); };
@@ -2157,11 +2240,12 @@
         // Estado de la reserva según fecha/hora (o marcada como finalizada en la demo)
         const LBL = { assigned: 'Valet asignado', waiting: 'Cliente en espera', picked: 'Carro recogido', parked: 'Carro parqueado', enroute: 'Carro en camino a entrega', returned: 'Carro entregado' };
         const ORDER = ['assigned', 'waiting', 'picked', 'parked', 'enroute', 'returned']; // al llegar a "entregado" la reserva queda completada
-        const stat = b => b.done || b.stage === 'returned' ? 3 : b.stage && b.stage !== 'open' ? 2 : 1;
-        const badge = (b, st) => st === 3 ? 'Reserva completada' : b.stage && b.stage !== 'open' ? LBL[b.stage] : 'Confirmada';
+        const stat = b => b.stage === 'cancelled' ? 4 : b.done || b.stage === 'returned' ? 3 : b.stage && b.stage !== 'open' ? 2 : 1;
+        const badge = (b, st) => st === 4 ? 'Reserva cancelada' : st === 3 ? 'Reserva completada' : b.stage && b.stage !== 'open' ? LBL[b.stage] : 'Confirmada';
         const hm = iso => new Intl.DateTimeFormat(P.locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: P.timeZone }).format(new Date(iso));
         // Línea de tiempo que ve el cliente
         function tl(b) {
+            if (b.stage === 'cancelled') return '<p class="mu" style="margin:12px 0 0">🚫 Esta reserva fue cancelada. Si fue un error, escríbenos por WhatsApp.</p>';
             const cur = b.stage === 'returned' || b.done ? 5 : ORDER.indexOf(b.stage || 'open'), at = {};
             (b.log || []).forEach(x => { at[x.stage] = x.at; });
             const steps = [['Reserva confirmada', b.created, true]].concat(ORDER.map((k, i) => [LBL[k], at[k], i <= cur])), nx = steps.findIndex(s => !s[2]);
@@ -2174,10 +2258,11 @@
             $('bkTitle').textContent = u ? 'Hola, ' + u.nombre.split(' ')[0] + ' · Mis reservas' : 'Mis reservas';
             $('bkList').innerHTML = !L.length ? '<div class="pan" style="text-align:center"><p>Aún no tienes reservas.</p><a class="btn" href="#reserva">Reservar ahora</a></div>' : L.map(b => {
                 const st = stat(b), pp = ATALAYA_CONFIG.profiles[b.prof] || P; let ex;
-                if (st < 3) ex = tchg(b, pp) + (ATALAYA_CONFIG.demo ? '<button class="btn sm lt fin" data-c="' + b.code + '" type="button">Marcar como finalizada (demo)</button>' : '');
+                if (st === 4) ex = '';
+                else if (st < 3) ex = tchg(b, pp) + (ATALAYA_CONFIG.demo ? '<button class="btn sm lt fin" data-c="' + b.code + '" type="button">Marcar como finalizada (demo)</button>' : '');
                 else if (b.rating) ex = '<div class="stars ro">' + [1, 2, 3, 4, 5].map(i => '<span class="star' + (i <= b.rating ? ' on' : '') + '">★</span>').join('') + '</div>' + (b.comment ? '<p class="mu">“' + esc(b.comment) + '”</p>' : '');
                 else ex = '<div class="rate" data-c="' + b.code + '"><p class="mu" style="margin:0">¿Cómo fue tu experiencia?</p><div class="stars">' + [1, 2, 3, 4, 5].map(i => '<button type="button" class="star" data-i="' + i + '">★</button>').join('') + '</div><div class="f" style="margin:0"><input class="cm" maxlength="200" placeholder="Comentario (opcional)"><small class="msg"></small></div><button class="btn sm sbm" type="button">Enviar calificación</button></div>';
-                return '<div class="pan bkc"><div class="bkh"><b>' + esc(b.code) + '</b><span class="bg s' + st + '">' + badge(b, st) + '</span></div><div class="rg"><div><small>Entrega</small>' + fmtDate(b.entrega) + '</div><div><small>Recogida</small>' + fmtDate(b.recogida) + '</div><div><small>Terminal de entrega</small>' + esc(b.term) + '</div><div><small>Terminal de recogida</small><span class="tr">' + esc(b.termRec || b.term) + '</span></div><div><small>Vehículo</small>' + esc(b.modelo) + ' · ' + esc(b.placa) + '</div><div><small>Parking</small>' + esc(pkName(b)) + '</div><div><small>Total</small>' + moneyP(b.total, pp) + '</div><div><small>Pago</small>' + esc(b.pay || '—') + '</div><div><small>Extras</small>' + esc(b.extras || 'Ninguno') + '</div></div>' + tl(b) + '<div style="margin-top:14px">' + ex + '</div></div>';
+                return '<div class="pan bkc"><div class="bkh"><b>' + esc(b.code) + '</b><span class="bg s' + st + '">' + badge(b, st) + '</span></div><div class="rg"><div><small>Entrega</small>' + fmtDate(b.entrega) + '</div><div><small>Recogida</small>' + fmtDate(b.recogida) + '</div><div><small>Terminal de entrega</small>' + esc(b.term) + '</div><div><small>Terminal de recogida</small><span class="tr">' + esc(b.termRec || b.term) + '</span></div><div><small>Vehículo</small>' + esc(b.modelo) + ' · ' + esc(b.placa) + '</div><div><small>Parking</small>' + esc(pkName(b)) + '</div><div><small>Total</small>' + moneyP(b.total, pp) + '</div><div><small>Pago</small>' + esc(b.pay || '—') + '</div><div><small>Extras</small>' + esc(b.extras || 'Ninguno') + '</div></div>' + tl(b) + '<div style="margin-top:14px">' + ex + '</div><a class="btn sm wa" style="margin-top:12px" target="_blank" rel="noopener" href="' + waLink('Hola, consulto por mi reserva ' + b.code) + '">💬 Hablar con un asesor</a></div>';
             }).join('');
         }
         // Refresca estado, terminal y calificación desde el servidor
@@ -2195,7 +2280,7 @@
         function pubCard(s) { // estado público: solo se ven datos del servicio, nunca datos personales
             const b = { stage: s.stage, log: s.stageLog || [], created: s.createdAt, done: s.phase === 'completed' }, st = stat(b), pp = ATALAYA_CONFIG.profiles[s.profile] || P;
             return '<div class="pan bkc" style="margin:16px 0 0;box-shadow:none;border:1.5px solid var(--ln)"><div class="bkh"><b>' + esc(s.code) + '</b><span class="bg s' + st + '">' + badge(b, st) + '</span></div><div class="rg"><div><small>Entrega</small>' + fmtDate(s.entrega) + '</div><div><small>Recogida</small>' + fmtDate(s.recogida) + '</div><div><small>Terminal de entrega</small>' + esc(s.termEntrega) + '</div><div><small>Terminal de recogida</small>' + esc(s.termRecogida) + '</div><div><small>Parking</small>' + esc(pkName({ prof: s.profile, parking: s.parking })) + '</div><div><small>Total a pagar</small>' + moneyP(s.total, pp) + '</div></div>' + tl(b)
-                + (s.placa ? '' : '<p class="mu" style="margin:12px 0 0">Para cambiar la terminal de recogida o calificar el servicio, escribe también el correo de la reserva.</p>') + '</div>';
+                + (s.placa ? '' : '<p class="mu" style="margin:12px 0 0">Para cambiar la terminal de recogida o calificar el servicio, escribe también el correo de la reserva.</p>') + '<a class="btn sm wa" style="margin-top:12px" target="_blank" rel="noopener" href="' + waLink('Hola, consulto por mi reserva ' + s.code) + '">💬 Hablar con un asesor</a></div>';
         }
         $('fBtn').onclick = async () => { // consulta por código; con el correo además se puede gestionar la reserva
             const code = $('fCode').value.trim().toUpperCase(), em = $('fMail').value.trim().toLowerCase();
@@ -2239,28 +2324,28 @@
 
         /* ---------- Guía para reservar (los textos usan precios y terminales de la configuración) ---------- */
         function renderGuia() {
-            const pk = P.parking.map(x => x.name + ' (desde ' + money(x.first) + ' el primer día y +' + money(x.step) + ' por cada día adicional)').join(' o '), ex = P.extras.map(x => x.name + ' ' + money(x.price) + (x.note ? ' — ' + x.note.toLowerCase() : '')).join('; ');
+            const pk = P.parking.map(x => x.name + ' (desde ' + money(x.first) + ')').join(' o '), ex = P.extras.map(x => x.name + ' ' + money(x.price) + (x.note ? ' — ' + x.note.toLowerCase() : '')).join('; ');
             const G = [
                 ['Entra y pulsa “Reservar”', ['Abre la página y toca el botón naranja <b>Reservar</b> (en la portada o arriba a la derecha).', '<b>No necesitas crear una cuenta.</b>'], ['paso-1.jpg']],
                 ['Escribe tus datos y los de tu vehículo', ['<b>①</b> Nombre completo, <b>correo electrónico</b> (ahí llegará tu confirmación) y teléfono / WhatsApp.', '<b>②</b> ' + P.plateLabel + ' y marca y modelo del vehículo.', '<b>③</b> Toca <b>Continuar</b>.'], ['paso-2.jpg']],
-                ['Elige fechas, terminales y parking', ['<b>①</b> Indica la fecha y hora de <b>entrega</b> y la de <b>recogida</b>.', '<b>②</b> Elige la terminal de entrega y la de recogida (' + P.terminals.join(' o ') + ').', '<b>③</b> Escoge el parking: ' + pk + '.', '<b>④</b> Si quieres, añade servicios: ' + ex + '.', '<b>⑤</b> Mira el precio total: se calcula solo (abajo en el móvil, a la derecha en el ordenador).', 'Toca <b>Continuar</b>.'], ['paso-3.jpg', 'paso-3b.jpg']],
+                ['Elige fechas, terminales y parking', ['<b>①</b> Indica la fecha y hora de <b>entrega</b> y la de <b>recogida</b>.', '<b>②</b> Elige la terminal de entrega y la de recogida (' + P.terminals.join(' o ') + ').', '<b>③</b> Escoge el parking: ' + pk + '.', '<b>④</b> Si quieres, añade servicios: ' + ex + '.', '<b>⑤</b> Mira el total a pagar: se calcula solo según tus fechas (abajo en el móvil, a la derecha en el ordenador).', 'Toca <b>Continuar</b>.'], ['paso-3.jpg', 'paso-3b.jpg']],
                 ['Revisa y confirma', ['<b>①</b> Comprueba que tus datos estén bien.', '<b>②</b> El pago se hace <b>en el aparcamiento</b>, cuando recoges tu vehículo.', '<b>③</b> Toca <b>Confirmar reserva</b>.'], ['paso-4.jpg']],
                 ['Guarda tu código de reserva', ['<b>①</b> Aparece tu código: guárdalo o haz una captura.', '<b>②</b> Te enviamos la confirmación al correo (mira también la carpeta de spam).', 'Entrega el código al valet cuando le dejes tu vehículo.'], ['paso-5.jpg']],
                 ['Después: consulta el estado de tu reserva', ['Toca <b>Mi reserva</b> (arriba) o <b>Consultar mi reserva</b> (en la portada).', '<b>①</b> Escribe tu código y <b>②</b> pulsa <b>Buscar</b>.', '<b>③</b> Verás en qué paso va tu vehículo: cliente en espera, recogido, parqueado, en camino y entregado.', 'Si escribes también tu correo, puedes <b>cambiar la terminal de recogida</b> cuando quieras y calificar el servicio al finalizar.'], ['paso-6.jpg']]
             ];
             $('gList').innerHTML = G.map((g, i) => '<div class="pan gs"><div><h3><i>' + (i < 5 ? i + 1 : '✓') + '</i>' + g[0] + '</h3><ul>' + g[1].map(t => '<li>' + t + '</li>').join('') + '</ul></div><div class="gi">' + g[2].map(f => '<img src="/guia/' + f + '" alt="' + esc(g[0]) + '" loading="lazy">').join('') + '</div></div>').join('')
-                + '<div style="text-align:center;margin:26px 0 6px"><a class="btn" href="#reserva">Reservar ahora →</a></div>';
+                + '<div class="pan">' + lateHTML() + '<p style="margin:12px 0 0">¿Dudas? <a class="btn sm wa" target="_blank" rel="noopener" href="' + waLink('Hola, necesito ayuda para reservar') + '">💬 Habla con un asesor · ' + WA.display + '</a></p></div><div style="text-align:center;margin:26px 0 6px"><a class="btn" href="#reserva">Reservar ahora →</a></div>';
         }
 
         /* ---------- Portal de valets y administración (sesión en el servidor) ---------- */
         let SMODE = 'in', ST = null, TAB = 'open', FIL = '', DATA = {}, STAFF = [], TIMER = null;
         const toast = (m, ok) => { const t = $('toast'); t.textContent = m; t.style.background = ok ? 'var(--ok)' : 'var(--bad)'; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), 3200); };
         const dl = v => {
-            const d = v.slice(0, 10), t = nowLocal().slice(0, 10), tm = new Date(ms(t + 'T00:00') + 864e5).toISOString().slice(0, 10);
-            return (d === t ? 'Hoy' : d === tm ? 'Mañana' : new Intl.DateTimeFormat(P.locale, { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(ms(v)))) + ' · ' + v.slice(11);
+            const d = v.slice(0, 10), t = nowLocal().slice(0, 10), tm = new Date(ms(t + 'T00:00') + 864e5).toISOString().slice(0, 10); // misma fecha y hora que ve el cliente
+            return (d === t ? 'Hoy · ' : d === tm ? 'Mañana · ' : '') + new Intl.DateTimeFormat(P.locale, { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(ms(v))) + ' · ' + v.slice(11);
         };
         const soon = v => (ms(v) - ms(nowLocal())) / 60000 < 120; // entrega en menos de 2 h (o atrasada)
-        const STG = { open: ['Disponible', 1], assigned: ['Asignada', 2], waiting: ['Cliente en espera', 2], picked: ['Carro recogido', 2], parked: ['Carro parqueado', 2], enroute: ['En camino a entrega', 2], returned: ['Completada', 3] };
+        const STG = { open: ['Disponible', 1], assigned: ['Asignada', 2], waiting: ['Cliente en espera', 2], picked: ['Carro recogido', 2], parked: ['Carro parqueado', 2], enroute: ['En camino a entrega', 2], returned: ['Completada', 3], cancelled: ['Cancelada por el cliente', 4] };
         const NEXTB = { assigned: ['waiting', '🧍 Cliente en espera'], waiting: ['picked', '🚗 Carro recogido'], picked: ['parked', '🅿️ Carro parqueado'], parked: ['enroute', '🛣️ Carro en camino a entrega'], enroute: ['returned', '✅ Carro entregado'] };
         const PREVS = { waiting: 'assigned', picked: 'waiting', parked: 'picked', enroute: 'parked' };
         const EMPTY = { open: '🎉 No hay reservas disponibles por ahora. Esta lista se actualiza sola.', mine: 'Aún no has tomado reservas. Ve a “Disponibles”.', all: 'Todavía no hay reservas.' };
@@ -2305,14 +2390,16 @@
             const steps = idx < 0 ? '' : '<div class="sgs">' + ORDER.map((k, i) => '<span class="' + (i < idx || st === 'returned' ? 'dn' : i === idx ? 'on' : '') + '">' + (i + 1) + ' · ' + LBL[k] + '</span>').join('') + '</div>';
             const cl = r.cliente ? '<div class="cl"><div><b>' + esc(r.cliente) + '</b><br><span class="mu">' + esc(r.placa) + ' · ' + esc(r.telefono) + '</span></div><div class="acts2" style="margin:0"><a class="btn sm" style="background:#25d366;color:#fff" target="_blank" rel="noopener" href="https://wa.me/' + String(r.telefono).replace(/\D/g, '') + '">WhatsApp</a><a class="btn sm lt" href="tel:' + esc(r.telefono) + '">Llamar</a></div></div>' : '';
             let act = '';
-            if (st === 'open') act = B('take', '✋ Tomar reserva');
-            else if (r.mine && NEXTB[st]) act = B('set', NEXTB[st][1], 'go', NEXTB[st][0]) + (PREVS[st] ? B('set', '↩ Estado anterior', 'lt', PREVS[st]) : B('release', 'Liberar', 'lt')); // botón principal = siguiente estado
-            else if (adm && ORDER.slice(0, 5).includes(st)) act = B('release', 'Liberar reserva', 'lt'); // el admin puede liberar reservas de otros valets
-            return '<div class="vc ' + (urgent ? 'urgent' : st === 'returned' ? 'done' : st !== 'open' ? 'mine' : '') + '"><div class="vh"><div class="route"><b>' + esc(r.termEntrega) + '</b><span>→</span><b>' + esc(r.termRecogida) + '</b></div><span class="bg s' + STG[st][1] + '">' + STG[st][0] + '</span></div>'
-                + (urgent ? '<div class="urg">⚡ Entrega en menos de 2 horas</div>' : '') + steps
-                + '<div class="vg"><div><small>Entrega</small>' + dl(r.entrega) + '</div><div><small>Recogida</small>' + dl(r.recogida) + '</div><div><small>Vehículo</small>' + esc(r.modelo) + '</div><div><small>Parking</small>' + esc(pkName({ prof: ATALAYA_CONFIG.activeProfile, parking: r.parking })) + '</div><div><small>Vuelo</small>' + esc(r.vuelo || '—') + '</div></div>'
+            const CX = B('cancel', '🚫 Cancelada por el cliente', 'lt'), early = st === 'assigned' || st === 'waiting'; // solo antes de recoger el vehículo
+            if (st === 'cancelled') act = adm ? B('reopen', '↺ Reactivar reserva', 'lt') : '';
+            else if (st === 'open') act = B('take', '✋ Tomar reserva') + (adm ? CX : '');
+            else if (r.mine && NEXTB[st]) act = B('set', NEXTB[st][1], 'go', NEXTB[st][0]) + (PREVS[st] ? B('set', '↩ Estado anterior', 'lt', PREVS[st]) : B('release', 'Liberar', 'lt')) + (early ? CX : ''); // botón principal = siguiente estado
+            else if (adm && ORDER.slice(0, 5).includes(st)) act = B('release', 'Liberar reserva', 'lt') + (early ? CX : ''); // el admin puede liberar reservas de otros valets
+            return '<div class="vc ' + (urgent ? 'urgent' : st === 'returned' || st === 'cancelled' ? 'done' : st !== 'open' ? 'mine' : '') + '"><div class="vh"><div class="route"><b>' + esc(r.termEntrega) + '</b><span>→</span><b>' + esc(r.termRecogida) + '</b></div><span class="bg s' + STG[st][1] + '">' + STG[st][0] + '</span></div>'
+                + (urgent ? '<div class="urg">⚡ El cliente entrega en menos de 2 horas</div>' : '') + steps + '<div class="mu" style="margin:4px 0">' + esc(r.code) + (r.isTest ? '<span class="tg">🧪 PRUEBA</span>' : '') + '</div>'
+                + '<div class="vg"><div><small>🕘 Entrega del cliente · recibes el vehículo</small>' + dl(r.entrega) + '<br><span class="mu">' + esc(r.termEntrega) + '</span></div><div><small>🕑 Recogida del cliente · devuelves el vehículo</small>' + dl(r.recogida) + '<br><span class="mu">' + esc(r.termRecogida) + '</span></div><div><small>Vehículo</small>' + esc(r.modelo) + '</div><div><small>Parking</small>' + esc(pkName({ prof: ATALAYA_CONFIG.activeProfile, parking: r.parking })) + '</div><div><small>Vuelo</small>' + esc(r.vuelo || '—') + '</div></div>'
                 + (r.extras.length ? '<div class="chips">' + r.extras.map(x => '<span>' + esc(x.name) + '</span>').join('') + '</div>' : '') + pay + cl
-                + (adm && r.valet ? '<div class="mu">Valet: <b>' + esc(r.valet) + '</b> · ' + esc(r.code) + '</div>' : '') + (act ? '<div class="acts2">' + act + '</div>' : '') + '</div>';
+                + (adm && r.valet ? '<div class="mu">Valet: <b>' + esc(r.valet) + '</b></div>' : '') + (act ? '<div class="acts2">' + act + '</div>' : '') + '</div>';
         }
         function staffHTML(s) {
             const B = (a, t, cls) => '<button class="btn sm ' + (cls || '') + '" data-a="' + a + '" data-s="' + s.id + '" type="button">' + t + '</button>';
@@ -2322,10 +2409,11 @@
         }
         $('dTabs').onclick = e => { const t = e.target.closest('.vt'); if (t) { TAB = t.dataset.t; renderDash(); } };
         $('dRef').onclick = () => loadTab();
+        $('dTest').onclick = () => { TESTMODE = true; location.hash = 'reserva'; }; // crea una reserva con el mismo flujo, guardada como PRUEBA-NN
         $('dOut').onclick = async () => { try { await api('/api/staff', { action: 'logout' }); } catch (e) { } ST = null; initValet(); };
         $('dList').onclick = async e => {
             const b = e.target.closest('button[data-a]'); if (!b) return;
-            const a = b.dataset.a, ask = ['release', 'reject', 'suspend'].includes(a) ? '¿Confirmas esta acción?' : b.dataset.to === 'returned' ? '¿Confirmas que entregaste el carro al cliente? La reserva quedará completada.' : '';
+            const a = b.dataset.a, ask = a === 'cancel' ? '¿Confirmas que el cliente canceló esta reserva?' : ['release', 'reject', 'suspend'].includes(a) ? '¿Confirmas esta acción?' : b.dataset.to === 'returned' ? '¿Confirmas que entregaste el carro al cliente? La reserva quedará completada.' : '';
             if (ask && !confirm(ask)) return;
             b.disabled = true;
             try { await (b.dataset.s ? api('/api/admin', { action: a, id: b.dataset.s }) : api('/api/work', { action: a, code: b.dataset.c, to: b.dataset.to })); toast('✓ Listo', true); }
