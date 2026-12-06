@@ -5,6 +5,11 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Valetexpress · Valet Parking</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+    <link rel="alternate icon" href="/favicon.ico">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <meta name="theme-color" content="#0b1f3a">
     <style>
         :root {
             --navy: #0b1f3a;
@@ -1956,10 +1961,10 @@
 
     <script>
         /* ---------- Cliente de la API ---------- */
-        async function api(url, body, method) {
-            const r = await fetch(url, body ? { method: method || 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : undefined);
+        async function api(url, body, method, signal) {
+            const r = await fetch(url, body ? { method: method || 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal } : { signal });
             const j = await r.json().catch(() => ({}));
-            if (!r.ok) throw new Error((j.error || 'Error del servidor') + (j.detail ? ' (' + j.detail + ')' : ''));
+            if (!r.ok) { const e = new Error((j.error || 'Error del servidor') + (j.detail ? ' (' + j.detail + ')' : '')); e.status = r.status; throw e; }
             return j;
         }
         const P = ATALAYA_CONFIG.profiles[ATALAYA_CONFIG.activeProfile], C = ATALAYA_CONFIG.content;
@@ -2040,20 +2045,37 @@
 
         /* ---------- Cálculo de tarifa ---------- */
         const setMin = () => { $('entrega').min = nowLocal(); $('recogida').min = $('entrega').value || nowLocal(); };
-        // La tarifa y la disponibilidad las calcula el servidor (/api/quote)
-        let QUOTE = null, QKEY = '';
+        // El precio se calcula al instante en el navegador y el servidor lo recalcula y valida al confirmar.
+        // La disponibilidad se consulta al servidor con una pausa (debounce) para no hacer una petición por cada tecla.
+        let QUOTE = null, QKEY = '', QT = null, QABORT = null;
         const calc = () => QUOTE;
-        async function refreshQuote() {
+        function localQuote(a, b, ex, parking) {
+            const park = P.parking.find(x => x.id === parking), mins = (ms(b) - ms(a)) / 60000, days = Math.max(1, Math.ceil(mins / 1440)), exs = P.extras.filter(x => ex.includes(x.id));
+            const f = 10 ** P.decimals, dd = Math.floor(mins / 1440), hh = Math.floor(mins % 1440 / 60), mm = Math.round(mins % 60);
+            return {
+                extras: exs, ex: exs, valetFee: 0, total: Math.round((park.first + park.step * (days - 1) + exs.reduce((s, x) => s + x.price, 0)) * f) / f, currency: P.currency, days, parking,
+                dur: [dd && dd + ' d', hh && hh + ' h', mm && mm + ' min'].filter(Boolean).join(' '), local: true
+            };
+        }
+        function refreshQuote() {
             const a = $('entrega').value, b = $('recogida').value, ex = [...EXT], key = a + '|' + b + '|' + ex + '|' + PARK;
-            QKEY = key;
+            QKEY = key; clearTimeout(QT); if (QABORT) QABORT.abort();
             if (!a || !b) { QUOTE = null; return renderSum(); }
             if (ms(b) <= ms(a)) { QUOTE = { error: 'La recogida debe ser posterior a la entrega.' }; return renderSum(); }
-            try {
-                const r = await api('/api/quote', { entrega: a, recogida: b, extras: ex, parking: PARK });
-                if (QKEY !== key) return;
-                r.ex = r.extras; if (!r.available) r.error = 'No hay disponibilidad para esas fechas.'; QUOTE = r;
-            } catch (e) { if (QKEY !== key) return; QUOTE = { error: e.message }; }
-            renderSum();
+            QUOTE = localQuote(a, b, ex, PARK); renderSum(); // precio inmediato
+            QT = setTimeout(async () => {
+                QABORT = new AbortController();
+                try {
+                    const r = await api('/api/quote', { entrega: a, recogida: b, extras: ex, parking: PARK }, 'POST', QABORT.signal);
+                    if (QKEY !== key) return;
+                    if (r.available === false) QUOTE = { error: 'No hay disponibilidad para esas fechas.' }; else { r.ex = r.extras; QUOTE = r; }
+                } catch (e) {
+                    if (e.name === 'AbortError' || QKEY !== key) return;
+                    if (e.status === 400) QUOTE = { error: e.message }; // fechas no válidas (p. ej. entrega en el pasado)
+                    else QUOTE.local = false; // fallo del servidor: se mantiene el precio y se vuelve a validar al confirmar
+                }
+                renderSum();
+            }, 700);
         }
         function priceHTML(c) { // el cliente solo ve el total de su reserva
             const pn = (P.parking.find(x => x.id === c.parking) || {}).name || '';
@@ -2065,7 +2087,7 @@
         }
         function renderSum() {
             const c = calc();
-            $('sumB').innerHTML = !c ? '<p class="mu">Elige fechas de entrega y recogida para ver tu tarifa.</p>' : c.error ? '<div class="al">' + c.error + '</div>' : priceHTML(c);
+            $('sumB').innerHTML = !c ? '<p class="mu">Elige fechas de entrega y recogida para ver tu tarifa.</p>' : c.error ? '<div class="al">' + c.error + '</div>' : priceHTML(c) + (c.local ? '<p class="mu" style="margin:8px 0 0">⏳ Comprobando disponibilidad…</p>' : '');
         }
         ['entrega', 'recogida'].forEach(id => $(id).addEventListener('input', () => { setMin(); refreshQuote(); }));
 
